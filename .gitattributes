@@ -1,0 +1,11 @@
+# Normalize line endings — LF in repo, checkout platform-native
+* text=auto eol=lf
+
+# Binary files that shouldn't be touched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
