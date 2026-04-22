@@ -181,63 +181,18 @@ The design decisions that matter are written up in [PRINCIPLES.md](./PRINCIPLES.
 
 The one-sentence version: **measure the harness, not the agents.** Let each session be different. Dispersion is information.
 
-## Roadmap
+## What's next
 
-Three tracks, roughly in increasing commitment.
+This is a side project, not a product plan. Rough order of things I'd like to poke at:
 
-### Near-term — polish what exists
+**Polish:**
+- Address whatever ends up in `.toka/store/feedback.jsonl` — Ellis keeps flagging real issues there
+- Scrollable TUI history (currently append-only)
+- Surface `promptHash` drift in the briefing so the model notices without being asked
 
-- Address the feedback inbox as it fills up (see `.toka/store/feedback.jsonl` locally)
-- Briefing: auto-surface `promptHash` drift inline so the model notices without needing to call `session.previous()` explicitly
-- TUI: scrollable message history (currently append-only via `Static`), better rendering of long tool-call previews
-- Tests: actual unit coverage for the registry migration paths and guardrail patterns
+**KodoCLI** — a nicer TUI for talking to toka. Same engine, better UX. Eventually when I integrate toka into my [kodo fork](https://github.com/pingdotgg/t3code) (T3 Code) as a provider, KodoCLI is the warm-up — if toka already speaks something close to kodo's event shape in the terminal, plugging it into the web app is a lot less painful.
 
-### Mid-term — **KodoCLI**
-
-A proper multi-provider terminal harness. The current TUI is toka-only; KodoCLI is what happens when we generalize. The name is a nod to [T3 Code](https://github.com/pingdotgg/t3code) (the web product) — KodoCLI is the same spirit in a terminal.
-
-**Shape:**
-
-```
-╭─ kodo  github.com/you/repo  branch: main ───────────────────╮
-│                                                              │
-│  provider:  toka › ellis                                     │
-│  thread:    designing the auth flow  (resumed · 3 days ago)  │
-│                                                              │
-│  [messages render here with proper markdown]                 │
-│                                                              │
-├──────────────────────────────────────────────────────────────┤
-│  you › _                                                     │
-╰──────────────────────────────────────────────────────────────╯
-
- /provider   switch between toka / claude-code / codex / cursor
- /thread     threads (not just sessions) — persist, rename, tag
- /checkpoint rewind to any prior exchange (kodo pattern)
- /compare    run same prompt against multiple providers side-by-side
-```
-
-**What the work actually is:**
-
-KodoCLI isn't a new TUI on top of toka — it's toka's engine learning to speak [kodo's orchestration protocol](https://github.com/pingdotgg/t3code/tree/main/packages/contracts/src). Concretely:
-
-1. Read kodo's `providerRuntime.ts` schemas — understand the event vocabulary (tool_use, tool_result, message_delta, etc.)
-2. Write a `toka/adapters/kodo.ts` that translates our internal `EngineEvent` stream to kodo's protocol
-3. Build KodoCLI as a new TUI that consumes that adapter — same engine, multi-provider UI
-4. Validate the protocol translation in terminal (fast iteration) before plugging into kodo web (slow iteration)
-
-**Why it's the right intermediate step:**
-
-If toka's engine speaks kodo's protocol, the full kodo web integration becomes mostly "swap the Ink frontend for a React frontend." We de-risk the hard part (protocol compatibility, event translation) in a place where we can iterate fast.
-
-### Long-term — kodo web integration
-
-Once KodoCLI works, port the adapter into kodo's server as a first-class provider alongside `codex`, `claudeAgent`, `cursor`, `opencode`. This is the ~2-4 day integration — touches `packages/contracts` (ProviderKind), `apps/server/src/orchestration/` (ProviderCommandReactor, ProviderRuntimeIngestion), and `apps/web` for the UI selector.
-
-The goal isn't "replace kodo's other providers." It's to let someone pick toka when the thing they want is a harness that remembers — structured notes, personas, a tool library that evolves. Codex is great for one-shots; toka is for projects you come back to.
-
-### Parallel track — toka.space
-
-Separate product, shares the harness. Chat-app-shaped (not dev-tool-shaped), leans harder on `notes`, `self.md`, and `persona` as load-bearing primitives. The work that lands in toka benefits both; the UX diverges at the edges (toka.space cares about `persona.switch()` friction, KodoCLI doesn't).
+For funsies and experimenting, mostly.
 
 ## License
 
