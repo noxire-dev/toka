@@ -1,7 +1,8 @@
 {
   "name": "toka",
-  "version": "0.0.1",
-  "description": "AI sandbox — let AI write, stash, and discard its own tools",
+  "version": "0.0.6",
+  "private": true,
+  "description": "AI harness where the model writes, stashes, and discards its own tools",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -10,7 +11,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsx src/index.ts",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
